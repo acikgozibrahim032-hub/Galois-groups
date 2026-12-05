@@ -92,3 +92,27 @@ python scripts/explore_kummer_trinomials.py --primes 3,5,7,11 --m-max 5 --a-max 
 1. **Perfect Chebotarev Match (0 / 215 Anomalies):** Every irreducible Tier-1 polynomial exhibited `[p, 1^p]` (confirming Kummer rank $r = 2$ and $|G| = p^2(p-1)$), while every irreducible Tier-2 polynomial omitted `[p, 1^p]` completely and matched the exact Chebotarev proportions of $C_p \rtimes C_{p-1}$ (e.g., for $p=5$: `50% [4,4,2]`, `25% [2^4,1^2]`, `20% [5,5]`, `5% [1^10]`).
 2. **Exact Monogenic Tier-2 Family via $p = a^2 \pm 4$:** Since monogenicity forces $m = 1$ and $b$ squarefree, a monogenic norm-triggered Tier-2 collapse ($b = \pm 1$) occurs **if and only if** $a^2 = p^* \pm 4$, i.e. $p = 3$ ($x^6 \pm x^3 + 1$), $p = 5$ ($x^{10} \pm x^5 - 1$, $x^{10} \pm 3x^5 + 1$), or $p = a^2 \pm 4 \equiv 1 \pmod 4$ (e.g., $p = 13, a = 3, b = -1 \implies x^{26} + 3x^{13} - 1$; $p = 29, a = 5, b = -1 \implies x^{58} + 5x^{29} - 1$).
 3. **Conjecture (No Root-Ratio Monogenic Tier-2 Collapses for $m = 1$):** In our sweep, no $m = 1$ trinomial satisfied $\alpha_1 / \alpha_2 \in (\mathbb{Q}(\sqrt{p^*})^\times)^p$ (the only root-ratio hit was the reducible $m = 5$ case $x^{10} + 11x^5 - 1$). Determining whether the Dickson equation $D_p(t, 1) = (a^2 - 2b)/b$ has *any* solution with $m = 1$ and $b$ squarefree is an exciting Diophantine sub-problem!
+
+---
+
+## 5. High-Degree Verification: $p \in \{13, 17, 29\}$ (Degrees $26, 34, 58$)
+
+To test our **Grand Dichotomy Theorem** (proved in `notes/proof_sketches.md`, Part (c)) at higher primes — specifically verifying the $p = a^2 + 4$ Tier-2 collapse predictions at $p = 13$ ($a = 3, b = -1$) and $p = 29$ ($a = 5, b = -1$), contrasted against the control prime $p = 17$ ($17 \ne a^2 \pm 4$) — we ran:
+
+```bash
+python scripts/explore_kummer_trinomials.py --primes 13,17,29 --m-max 1 --a-max 11 --b-max 100 --num-primes 120 --only-positive-a --output notes/kummer_collapse_high_p.csv
+```
+**Raw data:** `notes/kummer_collapse_high_p.csv` (18 polynomials, 120 unramified primes each, **0 anomalies**).
+
+| $p$ | Polynomial $f(x)$ | $\deg(f)$ | Monogenic | $b = c^p$ | $\alpha_1/\alpha_2 = \eta^p$ | Generic Bound $2p^2(p-1)$ | Collapsed $|G|$ | Collapse Factor | Saw $[p, 1^p]$? |
+| :---: | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **13** | $x^{26} + 3x^{13} - 1$ | 26 | **Yes** | **Yes** | No | 4,056 | **156** ($13 \cdot 12$) | **26×** | No |
+| 13 | $x^{26} + 5x^{13} + 3$ | 26 | Yes | No | No | 4,056 | 2,028 ($13^2 \cdot 12$) | 2× | **Yes** |
+| 17 | $x^{34} + 5x^{17} + 2$ | 34 | Yes | No | No | 9,248 | 4,624 ($17^2 \cdot 16$) | 2× | **Yes** |
+| 17 | $x^{34} + 11x^{17} + 26$ | 34 | Yes | No | No | 9,248 | 4,624 ($17^2 \cdot 16$) | 2× | **Yes** |
+| **29** | $x^{58} + 5x^{29} - 1$ | 58 | **Yes** | **Yes** | No | 47,096 | **812** ($29 \cdot 28$) | **58×** | No |
+| 29 | $x^{58} + 7x^{29} + 5$ | 58 | Yes | No | No | 47,096 | 23,548 ($29^2 \cdot 28$) | 2× | **Yes** |
+
+Every single high-degree test confirms our Grand Dichotomy Theorem:
+- $x^{26} + 3x^{13} - 1$ and $x^{58} + 5x^{29} - 1$ are **monogenic, irreducible Tier-2 collapses** of orders $p(p-1) = 156$ and $812$ (26× and 58× below the generic wreath bound!).
+- The control prime $p = 17$ ($17 \ne a^2 \pm 4$) yields **zero** Tier-2 collapses, and all $|b| > 1$ cases follow Tier-1 ($|G| = p^2(p-1)$).
