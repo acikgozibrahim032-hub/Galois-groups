@@ -94,7 +94,43 @@ Let $K_0 = \mathbb{Q}(\zeta_p)$ and let $L$ be the splitting field of $f(x) = x^
    - **Norm relation:** $\alpha_1 \alpha_2 = b \in (K_0^\times)^p$. Taking the norm $N_{K_0/\mathbb{Q}}$ gives $b^{p-1} \in (\mathbb{Q}^\times)^p$; since $\gcd(p-1, p) = 1$, this is equivalent to $b \in (\mathbb{Q}^\times)^p$ (i.e. $b = c^p$ in $\mathbb{Z}$).
    - **Root-ratio relation:** $\alpha_1 / \alpha_2 \in (K_0^\times)^p$. Taking the relative norm $N_{K_0 / \mathbb{Q}(\sqrt{p^*})}$ gives $(\alpha_1 / \alpha_2)^{(p-1)/2} \in (\mathbb{Q}(\sqrt{p^*})^\times)^p$; since $\gcd((p-1)/2, p) = 1$, this is equivalent to $\alpha_1 / \alpha_2 \in (\mathbb{Q}(\sqrt{p^*})^\times)^p$.
 
-   **Remark (Monogenic Tier-2 Collapse):** Combining Part (a) (Lemma 1A: $b$ is squarefree) with Part (b), a **monogenic** trinomial in this family can satisfy the norm relation $b = c^p$ **only** if $b = \pm 1$; all other monogenic Tier-2 collapses ($|G| = p(p-1)$) MUST arise from the root-ratio relation $\alpha_1 / \alpha_2 \in (\mathbb{Q}(\sqrt{p^*})^\times)^p$! $\square$
+   **Remark (Monogenic Tier-2 Collapse):** Combining Part (a) (Lemma 1A: $b$ is squarefree) with Part (b), a **monogenic** trinomial in this family can satisfy the norm relation $b = c^p$ **only** if $b = \pm 1$. We now prove that the ratio-triggered relation $\alpha_1 / \alpha_2 \in (\mathbb{Q}(\sqrt{p^*})^\times)^p$ can **never** occur for $|b| > 1$ in the monogenic ($m = 1$, $b$ squarefree) regime, yielding a complete classification!
+
+---
+
+### Part (c): Impossibility of Ratio-Triggered Tier-2 Collapse for $|b| > 1$ (Prime Ideal Factorization Proof)
+
+#### Theorem (Closing the Ratio-Triggered Gap)
+Let $p$ be an odd prime and $f(x) = x^{2p} + a x^p + b \in \mathbb{Z}[x]$ be **monogenic** and irreducible with $a^2 - 4b = p^* m^2$ (hence $m = 1$, $a$ odd, and $b = (a^2 - p^*)/4$ squarefree). Let $F = \mathbb{Q}(\sqrt{p^*})$ with ring of integers $\mathcal{O}_F = \mathbb{Z}\left[\frac{1+\sqrt{p^*}}{2}\right]$, and let $\alpha_1, \alpha_2 = \frac{-a \pm \sqrt{p^*}}{2} \in \mathcal{O}_F$.
+If $|b| > 1$, then
+$$\frac{\alpha_1}{\alpha_2} \notin (F^\times)^p.$$
+
+#### Proof
+Assume for contradiction that $\alpha_1 / \alpha_2 = \eta^p$ for some $\eta \in F^\times$. Passing to fractional ideals in the Dedekind domain $\mathcal{O}_F$ gives $(\alpha_1)(\alpha_2)^{-1} = (\eta)^p$, so for every prime ideal $\mathfrak{q}$ of $\mathcal{O}_F$,
+$$v_{\mathfrak{q}}(\alpha_1) - v_{\mathfrak{q}}(\alpha_2) \equiv 0 \pmod p.$$
+Since $|b| > 1$, there exists a rational prime $q \mid b$. We split into two exhaustive cases:
+
+1. **Case 1: There exists a prime $q \mid b$ with $q \ne p$.**
+   Because $b$ is squarefree, $q \| b$, i.e., $v_q(N_{F/\mathbb{Q}}(\alpha_1)) = v_q(b) = 1$. Moreover, any prime ideal $\mathfrak{q}$ dividing both $(\alpha_1)$ and $(\alpha_2)$ must divide $(\alpha_1 - \alpha_2) = (\sqrt{p^*}) = \mathfrak{p}$, the unique prime ideal above $p$; since $q \ne p$, $(\alpha_1)$ and $(\alpha_2)$ share no prime ideal factor above $q$.
+   Because $a^2 - 4b = p^*$ and $q \mid b$ with $q \ne p$, $q$ is unramified in $F$ and splits as $q\mathcal{O}_F = \mathfrak{q}_1 \mathfrak{q}_2$ ($\mathfrak{q}_1 \ne \mathfrak{q}_2$, $\sigma(\mathfrak{q}_1) = \mathfrak{q}_2$, where $\langle \sigma \rangle = \text{Gal}(F/\mathbb{Q})$). From $N(\alpha_1) = b$ and $q \| b$, without loss of generality $v_{\mathfrak{q}_1}(\alpha_1) = 1$ and $v_{\mathfrak{q}_2}(\alpha_1) = 0$. Applying $\sigma$ gives $v_{\mathfrak{q}_1}(\alpha_2) = v_{\mathfrak{q}_2}(\alpha_1) = 0$. Therefore
+   $$v_{\mathfrak{q}_1}(\alpha_1 / \alpha_2) = v_{\mathfrak{q}_1}(\alpha_1) - v_{\mathfrak{q}_1}(\alpha_2) = 1 - 0 = 1 \not\equiv 0 \pmod p,$$
+   a contradiction since $p \ge 3$.
+
+2. **Case 2: The only prime dividing $b$ is $q = p$, so $b = \pm p$ (as $b$ is squarefree).**
+   From $a^2 - 4b = p^*$, we have $p \mid a^2 \implies p \mid a$. Write $a = p a_0$ with $a_0 \in \mathbb{Z}$ odd. Substituting $a = p a_0$ and $b = \pm p$ into $a^2 - 4b = (-1)^{(p-1)/2} p$ and dividing by $p$ yields
+   $$p a_0^2 = (-1)^{(p-1)/2} \pm 4.$$
+   Since $p \ge 3$ and $a_0^2 \ge 1$, the left-hand side is at least $3$, while the right-hand side is at most $5$. Thus **no solutions exist for $p \ge 7$**, and the only solutions for $p \in \{3, 5\}$ are:
+   - **$p = 3$ ($p^* = -3$):** $3 a_0^2 = -1 + 4 = 3 \implies a_0 = \pm 1, a = \pm 3, b = 3$. Then $\alpha_1 / \alpha_2 = \frac{(\mp 3 + \sqrt{-3})^2}{12} = \frac{1 \mp \sqrt{-3}}{2}$, a primitive 6th root of unity in $\mathcal{O}_{\mathbb{Q}(\sqrt{-3})}^\times = \mu_6$. Since the cubes in $\mu_6$ are $\{\pm 1\}$, $\alpha_1 / \alpha_2 \notin (F^\times)^3$.
+   - **$p = 5$ ($p^* = 5$):** $5 a_0^2 = 1 + 4 = 5 \implies a_0 = \pm 1, a = \pm 5, b = 5$. Then $\alpha_1 / \alpha_2 = \frac{(\mp 5 + \sqrt{5})^2}{20} = \frac{3 \mp \sqrt{5}}{2} = \varepsilon^{\mp 2}$, where $\varepsilon = \frac{1+\sqrt{5}}{2}$ is the fundamental unit of $\mathcal{O}_{\mathbb{Q}(\sqrt{5})}^\times = \langle -1, \varepsilon \rangle$. Since $5 \nmid (\mp 2)$, $\alpha_1 / \alpha_2 \notin (F^\times)^5$.
+
+   In every case we reach a contradiction. Hence $\alpha_1 / \alpha_2 \notin (F^\times)^p$ whenever $|b| > 1$. $\square$
+
+#### Corollary (Grand Dichotomy for Monogenic Kummer–Cyclotomic Trinomials)
+Let $p$ be an odd prime and $f(x) = x^{2p} + a x^p + b \in \mathbb{Z}[x]$ be monogenic and irreducible with $a^2 - 4b = p^* m^2$. Then $m = 1$, $b = (a^2 - p^*)/4$ is squarefree, and:
+1. $|\text{Gal}(f/\mathbb{Q})| = p(p-1)$ (Tier-2 Collapse, $\text{Gal}(f/\mathbb{Q}) \cong C_p \rtimes C_{p-1} \cong \text{AGL}(1, p)$) **if and only if** $|b| = 1$ (equivalently $a^2 = p^* \pm 4$, i.e., $p = 3$ with $a = \pm 1, b = 1$, or $p = a^2 \pm 4 \equiv 1 \pmod 4$ with $b = \pm 1$).
+2. $|\text{Gal}(f/\mathbb{Q})| = p^2(p-1)$ (Tier-1 Collapse, $\text{Gal}(f/\mathbb{Q}) \cong (C_p \times C_p) \rtimes C_{p-1}$) **if and only if** $|b| > 1$.
+
+*(Moreover, for $m = 1$, $\alpha_1$ is never a $p$-th power in $F$: if $\alpha_1 = \left(\frac{u + v\sqrt{p^*}}{2}\right)^p$, then binomial expansion shows $p \mid (\alpha_1 - \alpha_2)/\sqrt{p^*} = m$, contradicting $m = 1$. Thus for $m = 1$, $f$ is automatically irreducible over $\mathbb{Q}$ by Capelli's theorem!)* $\square$
 
 ---
 
