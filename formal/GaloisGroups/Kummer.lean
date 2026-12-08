@@ -194,7 +194,7 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       right
       refine ⟨rfl, ?_, rfl⟩
       norm_num at h5
-      linarith
+      omega
     · -- p % 4 = 3: p^2 * a₀^2 - 4p = -p => p * a₀^2 = 3
       have h3 : (p : ℤ) * a₀ ^ 2 = 3 := by nlinarith
       have ha0_ge1 : 1 ≤ a₀ ^ 2 := by
@@ -208,7 +208,7 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       left
       refine ⟨rfl, ?_, rfl⟩
       norm_num at h3
-      linarith
+      omega
   · -- Case b = -p
     split_ifs at h with hmod
     · -- p % 4 = 1: p^2 * a₀^2 + 4p = p => p * a₀^2 = -3 (impossible!)
