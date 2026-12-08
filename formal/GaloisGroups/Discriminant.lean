@@ -132,9 +132,7 @@ theorem swanDiscriminant_kummer_general {p : ℕ} (hp : Nat.Prime p) (hodd : p %
     swanDiscriminant (2 * p) p a b =
       (p : ℤ) ^ (2 * p) * b ^ (p - 1) * (a ^ 2 - 4 * b) ^ p := by
   have hp_pos : 0 < p := hp.pos
-  have hgcd : Nat.gcd (2 * p) p = p := by
-    have : Nat.gcd (p * 2) p = p := Nat.gcd_mul_right_left p 2
-    simpa [mul_comm] using this
+  have hgcd : Nat.gcd (2 * p) p = p := Nat.gcd_eq_right (dvd_mul_left p 2)
   have hn1 : 2 * p / Nat.gcd (2 * p) p = 2 := by
     rw [hgcd]
     exact Nat.mul_div_left 2 hp_pos

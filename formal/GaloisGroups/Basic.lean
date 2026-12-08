@@ -61,7 +61,6 @@ lemma trinomial_coeff (n k : ℕ) (a b : ℤ) (i : ℕ) :
       (if i = n then 1 else 0) + (if i = k then a else 0) + (if i = 0 then b else 0) := by
   unfold trinomial
   rw [coeff_add, coeff_add, coeff_X_pow, coeff_C_mul_X_pow, coeff_C]
-  simp [eq_comm]
 
 lemma trinomial_coeff_zero {n k : ℕ} (hk : 0 < k) (hkn : k < n) (a b : ℤ) :
     (trinomial n k a b).coeff 0 = b := by
@@ -186,8 +185,13 @@ lemma kummer_parity {p : ℕ} (hodd : p % 2 = 1) {a b m : ℤ}
       ring
     rw [this]; omega
   rw [h1, h2, ha_sq, hm_sq] at hmod2
-  rcases Int.emod_two_eq_zero_or_one a with ha0 | ha1 <;>
-    rcases Int.emod_two_eq_zero_or_one m with hm0 | hm1 <;> simp_all <;> omega
+  rcases Int.emod_two_eq_zero_or_one a with ha0 | ha1
+  · rcases Int.emod_two_eq_zero_or_one m with hm0 | hm1
+    · omega
+    · rw [ha0, hm1] at hmod2; norm_num at hmod2
+  · rcases Int.emod_two_eq_zero_or_one m with hm0 | hm1
+    · rw [ha1, hm0] at hmod2; norm_num at hmod2
+    · omega
 
 /-- Under `a^2 - 4b = p^* * m^2` (for odd prime `p`), `p ∣ a ↔ p ∣ b`. -/
 lemma kummer_p_dvd_a_iff_p_dvd_b {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 = 1)
@@ -198,6 +202,7 @@ lemma kummer_p_dvd_a_iff_p_dvd_b {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 = 1)
   have hp_not_2 : ¬ ((p : ℤ) ∣ 2) := by
     intro h2
     have h2' : p ∣ 2 := Int.ofNat_dvd.mp h2
+    have hp2 : 2 ≤ p := hp.two_le
     have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2'
     omega
   constructor

@@ -78,10 +78,9 @@ theorem kummer_poly_square_identity {p : ℕ} {a b m : ℤ}
     _ = C 4 * (X ^ p) ^ 2 + C 4 * C a * X ^ p + (C (a ^ 2) - C (pStar p * m ^ 2)) := by
             rw [hb]
     _ = (C 2 * X ^ p + C a) ^ 2 - C (pStar p * m ^ 2) := by
-            have h4 : (C 4 : ℤ[X]) = C 2 ^ 2 := by norm_num
-            have h2a : (C 4 : ℤ[X]) * C a = 2 * (C 2 * C a) := by
-              rw [← map_mul]; norm_num; ring
-            rw [map_pow]
+            have h4 : (C (4 : ℤ) : ℤ[X]) = 4 := by norm_num
+            have h2 : (C (2 : ℤ) : ℤ[X]) = 2 := by norm_num
+            rw [h4, h2, map_pow]
             ring
 
 /-- **Even `m` (`2 ∣ m`) identity:**
@@ -95,7 +94,7 @@ theorem kummer_even_m_poly_identity {p : ℕ} {a₁ b m₁ : ℤ}
   unfold trinomial
   have hpow : (X : ℤ[X]) ^ (2 * p) = (X ^ p) ^ 2 := by
     rw [← pow_mul, mul_comm]
-  rw [hpow, hb, map_sub, map_pow, map_mul]
+  rw [hpow, hb, map_sub, map_pow, map_mul, map_mul]
   have h2 : (C (2 : ℤ) : ℤ[X]) = 2 := by norm_num
   rw [h2]
   ring
@@ -176,6 +175,7 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
   have hp_ge3 : 3 ≤ p := by
     have := hp.two_le
     omega
+  have hp_ge3_z : (3 : ℤ) ≤ (p : ℤ) := by omega
   have ha0_sq_nonneg : 0 ≤ a₀ ^ 2 := sq_nonneg a₀
   unfold pStar at h
   rcases hb with rfl | rfl
@@ -183,6 +183,11 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
     split_ifs at h with hmod
     · -- p % 4 = 1: p^2 * a₀^2 - 4p = p => p * a₀^2 = 5
       have h5 : (p : ℤ) * a₀ ^ 2 = 5 := by nlinarith
+      have ha0_ge1 : 1 ≤ a₀ ^ 2 := by
+        by_contra hlt
+        have : a₀ ^ 2 = 0 := by omega
+        rw [this, mul_zero] at h5
+        omega
       have hp_le5 : p ≤ 5 := by nlinarith
       have hp5 : p = 5 := by omega
       subst hp5
@@ -191,6 +196,11 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       linarith
     · -- p % 4 = 3: p^2 * a₀^2 - 4p = -p => p * a₀^2 = 3
       have h3 : (p : ℤ) * a₀ ^ 2 = 3 := by nlinarith
+      have ha0_ge1 : 1 ≤ a₀ ^ 2 := by
+        by_contra hlt
+        have : a₀ ^ 2 = 0 := by omega
+        rw [this, mul_zero] at h3
+        omega
       have hp_le3 : p ≤ 3 := by nlinarith
       have hp3 : p = 3 := by omega
       subst hp3
