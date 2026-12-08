@@ -27,11 +27,11 @@ All modules compile with **0 errors, 0 warnings, 0 `sorry`, 0 `admit`, 0 `native
 
 | Module | Lines | Formalized Definitions & Theorems |
 | --- | :---: | --- |
-| `formal/GaloisGroups/Basic.lean` | 271 | `trinomial`, `trinomial_natDegree`, `trinomial_monic`, `trinomial_derivative`, `trinomial_irreducible_eisenstein`, `pStar`, `pStar_mod_four`, `kummer_parity`, `kummer_p_dvd_a_iff_p_dvd_b`, `kummer_not_p_sq_dvd_b_of_p_dvd_a`, `kummer_trinomial_irreducible_eisenstein`, `kummer_tier2_prime_form` |
-| `formal/GaloisGroups/Discriminant.lean` | 172 | `swanInner`, `swanDiscriminant`, `swanDiscriminant_quadratic`, `swanDiscriminant_depressed_cubic`, `swanDiscriminant_cubic_k2`, `swanDiscriminant_even_gcd_eq`, `swanDiscriminant_isSquare_iff_of_even_gcd`, `swanDiscriminant_kummer_general`, `swanDiscriminant_kummer_collapse` |
-| `formal/GaloisGroups/Kummer.lean` | 272 | `dedekind_obstruction_const_term`, `kummer_poly_square_identity`, `kummer_even_m_poly_identity`, `kummer_two_exact_dvd_m_obstruction`, `kummer_p_sq_dvd_b_of_p_dvd_m`, `kummer_b_eq_pm_p_only_3_or_5`, `not_cube_p3_exceptional_unit`, `not_fifth_power_p5_exceptional_unit`, `kummer_tier2_p3`, `kummer_tier2_p5`, `kummer_tier2_p13`, `kummer_tier2_p29`, `kummer_p17_no_tier2` |
+| `formal/GaloisGroups/Basic.lean` | 273 | `trinomial`, `trinomial_natDegree`, `trinomial_monic`, `trinomial_derivative`, `trinomial_irreducible_eisenstein`, `pStar`, `pStar_mod_four`, `kummer_parity`, `kummer_p_dvd_a_iff_p_dvd_b`, `kummer_not_p_sq_dvd_b_of_p_dvd_a`, `kummer_trinomial_irreducible_eisenstein`, `kummer_tier2_prime_form` |
+| `formal/GaloisGroups/Discriminant.lean` | 174 | `swanInner`, `swanDiscriminant`, `swanDiscriminant_quadratic`, `swanDiscriminant_depressed_cubic`, `swanDiscriminant_cubic_k2`, `swanDiscriminant_even_gcd_eq`, `swanDiscriminant_isSquare_iff_of_even_gcd`, `swanDiscriminant_kummer_general`, `swanDiscriminant_kummer_collapse` |
+| `formal/GaloisGroups/Kummer.lean` | 292 | `dedekind_obstruction_const_term`, `kummer_poly_square_identity`, `kummer_even_m_poly_identity`, `kummer_two_exact_dvd_m_obstruction`, `kummer_p_sq_dvd_b_of_p_dvd_m`, `kummer_b_eq_pm_p_only_3_or_5`, `not_cube_p3_exceptional_unit`, `not_fifth_power_p5_exceptional_unit`, `kummer_tier2_p3`, `kummer_tier2_p5`, `kummer_tier2_p13`, `kummer_tier2_p29`, `kummer_p17_no_tier2` |
 | `formal/GaloisGroups.lean` | 3 | Root barrel importing `Basic`, `Discriminant`, and `Kummer` |
-| **Total** | **718** | **30 verified theorems & lemmas** |
+| **Total** | **742** | **30 verified theorems & lemmas** |
 
 ### Build & Verify Locally
 ```bash

@@ -193,6 +193,7 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       subst hp5
       right
       refine ⟨rfl, ?_, rfl⟩
+      norm_num at h5
       linarith
     · -- p % 4 = 3: p^2 * a₀^2 - 4p = -p => p * a₀^2 = 3
       have h3 : (p : ℤ) * a₀ ^ 2 = 3 := by nlinarith
@@ -206,6 +207,7 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       subst hp3
       left
       refine ⟨rfl, ?_, rfl⟩
+      norm_num at h3
       linarith
   · -- Case b = -p
     split_ifs at h with hmod
@@ -223,6 +225,8 @@ has `ω`-coefficient `v * (3*u^2 + 3*u*v - v^2)`? More directly, `(u + v*ω)^3 =
 divisible by `3`, hence can NEVER equal `±1`! -/
 theorem not_cube_p3_exceptional_unit (u v : ℤ) :
     3 * u ^ 2 * v + 3 * u * v ^ 2 ≠ 1 ∧ 3 * u ^ 2 * v + 3 * u * v ^ 2 ≠ -1 := by
+  have h3 : 3 * u ^ 2 * v + 3 * u * v ^ 2 = 3 * (u ^ 2 * v + u * v ^ 2) := by ring
+  rw [h3]
   constructor <;> omega
 
 /-- **Exceptional Unit Non-5th-Power (`p = 5, a = ±5, b = 5`):**
@@ -275,10 +279,12 @@ theorem kummer_p17_no_tier2 (a : ℤ) :
   simp only [show 17 % 4 = 1 by norm_num, ↓reduceIte]
   constructor
   · intro h
+    norm_num at h
     have hlt : a < 5 := by nlinarith
     have hgt : -5 < a := by nlinarith
     interval_cases a <;> norm_num at h
   · intro h
+    norm_num at h
     have hlt : a < 4 := by nlinarith
     have hgt : -4 < a := by nlinarith
     interval_cases a <;> norm_num at h
