@@ -148,6 +148,7 @@ theorem swanDiscriminant_kummer_general {p : ℕ} (hp : Nat.Prime p) (hodd : p %
     exact hp_odd.mul h2p1_odd
   have hp_odd : Odd p := Nat.odd_iff.mpr hodd
   unfold swanDiscriminant swanInner
+  dsimp only
   rw [htri, Odd.neg_one_pow hodd_tri, hgcd, hn1, hk1]
   have hsub : 2 * p - p = p := by omega
   rw [hsub]
