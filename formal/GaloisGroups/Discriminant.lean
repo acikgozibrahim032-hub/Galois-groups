@@ -39,13 +39,14 @@ def swanDiscriminant (n k : ℕ) (a b : ℤ) : ℤ :=
 theorem swanDiscriminant_quadratic (a b : ℤ) :
     swanDiscriminant 2 1 a b = a ^ 2 - 4 * b := by
   unfold swanDiscriminant swanInner
+  simp only [show Nat.gcd 2 1 = 1 by decide]
   norm_num
-  ring
 
 /-- For `n = 3, k = 1`, Swan's formula recovers the depressed cubic discriminant `-4a^3 - 27b^2`. -/
 theorem swanDiscriminant_depressed_cubic (a b : ℤ) :
     swanDiscriminant 3 1 a b = -4 * a ^ 3 - 27 * b ^ 2 := by
   unfold swanDiscriminant swanInner
+  simp only [show Nat.gcd 3 1 = 1 by decide]
   norm_num
   ring
 
@@ -53,6 +54,7 @@ theorem swanDiscriminant_depressed_cubic (a b : ℤ) :
 theorem swanDiscriminant_cubic_k2 (a b : ℤ) :
     swanDiscriminant 3 2 a b = -4 * a ^ 3 * b - 27 * b ^ 2 := by
   unfold swanDiscriminant swanInner
+  simp only [show Nat.gcd 3 2 = 1 by decide]
   norm_num
   ring
 
@@ -133,12 +135,8 @@ theorem swanDiscriminant_kummer_general {p : ℕ} (hp : Nat.Prime p) (hodd : p %
       (p : ℤ) ^ (2 * p) * b ^ (p - 1) * (a ^ 2 - 4 * b) ^ p := by
   have hp_pos : 0 < p := hp.pos
   have hgcd : Nat.gcd (2 * p) p = p := Nat.gcd_eq_right (dvd_mul_left p 2)
-  have hn1 : 2 * p / Nat.gcd (2 * p) p = 2 := by
-    rw [hgcd]
-    exact Nat.mul_div_left 2 hp_pos
-  have hk1 : p / Nat.gcd (2 * p) p = 1 := by
-    rw [hgcd]
-    exact Nat.div_self hp_pos
+  have hn1 : 2 * p / p = 2 := Nat.mul_div_left 2 hp_pos
+  have hk1 : p / p = 1 := Nat.div_self hp_pos
   have htri : 2 * p * (2 * p - 1) / 2 = p * (2 * p - 1) := by
     have : 2 * p * (2 * p - 1) = 2 * (p * (2 * p - 1)) := by ring
     rw [this, Nat.mul_div_right _ (by norm_num)]
