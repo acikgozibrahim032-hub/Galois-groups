@@ -10,19 +10,6 @@ import Mathlib.RingTheory.Int.Basic
 Core definitions and structural lemmas for the parametric trinomial family
 `f(x) = x^n + a * x^k + b` over `ℤ`, with a focus on the Kummer–cyclotomic
 family `x^(2p) + a * x^p + b` satisfying `a^2 - 4b = p^* * m^2`.
-
-## Main Definitions
-* `GaloisGroups.trinomial n k a b` — the integer polynomial `X ^ n + C a * X ^ k + C b`.
-* `GaloisGroups.pStar p` — the fundamental quadratic discriminant `(-1)^((p-1)/2) * p`.
-
-## Main Results
-* `trinomial_natDegree` & `trinomial_monic` — degree and monicity for `k < n`.
-* `trinomial_derivative` — explicit formal derivative for `1 ≤ k < n`.
-* `trinomial_irreducible_eisenstein` — Eisenstein irreducibility over `ℤ`.
-* `pStar_mod_four`, `kummer_parity`, `kummer_p_dvd_b_iff_p_dvd_a`,
-  `kummer_eisenstein_of_p_dvd_a`, and `kummer_trinomial_irreducible_of_p_dvd_a` —
-  algebraic and irreducibility lemmas supporting the `m = 1` Rigidity Theorem
-  and Kummer–cyclotomic Galois collapse.
 -/
 
 namespace GaloisGroups
@@ -46,7 +33,7 @@ private lemma tail_natDegree_le (k : ℕ) (a b : ℤ) :
     _ ≤ max k 0 := by
         apply max_le_max
         · exact natDegree_C_mul_X_pow_le a k
-        · simp [natDegree_C]
+        · simp
     _ = k := max_eq_left (Nat.zero_le k)
 
 /-- For `k < n`, the trinomial `x^n + a*x^k + b` has `natDegree` equal to `n`. -/
@@ -68,28 +55,28 @@ theorem trinomial_monic {n k : ℕ} (hkn : k < n) (a b : ℤ) :
     exact lt_of_le_of_lt (tail_natDegree_le k a b) hkn
   exact degree_lt_degree hlt
 
-/-- Explicit coefficient formula for `trinomial n k a b` when `0 < k < n`. -/
-lemma trinomial_coeff {n k : ℕ} (hk : 0 < k) (hkn : k < n) (a b : ℤ) (i : ℕ) :
+/-- Explicit coefficient formula for `trinomial n k a b`. -/
+lemma trinomial_coeff (n k : ℕ) (a b : ℤ) (i : ℕ) :
     (trinomial n k a b).coeff i =
       (if i = n then 1 else 0) + (if i = k then a else 0) + (if i = 0 then b else 0) := by
   unfold trinomial
-  simp [coeff_add, coeff_X_pow, coeff_C_mul_X_pow, coeff_C, eq_comm]
+  rw [coeff_add, coeff_add, coeff_X_pow, coeff_C_mul_X_pow, coeff_C]
+  simp [eq_comm]
 
 lemma trinomial_coeff_zero {n k : ℕ} (hk : 0 < k) (hkn : k < n) (a b : ℤ) :
     (trinomial n k a b).coeff 0 = b := by
   have hn0 : (0 : ℕ) ≠ n := ne_of_lt (lt_trans hk hkn)
   have hk0 : (0 : ℕ) ≠ k := ne_of_lt hk
-  rw [trinomial_coeff hk hkn a b 0]
+  rw [trinomial_coeff n k a b 0]
   simp [hn0, hk0]
 
-/-- Formal derivative of `x^n + a*x^k + b` for `1 ≤ k < n`. -/
-theorem trinomial_derivative {n k : ℕ} (hk : 1 ≤ k) (hkn : k < n) (a b : ℤ) :
+/-- Formal derivative of `x^n + a*x^k + b`. -/
+theorem trinomial_derivative (n k : ℕ) (a b : ℤ) :
     derivative (trinomial n k a b) =
       C (n : ℤ) * X ^ (n - 1) + C (a * (k : ℤ)) * X ^ (k - 1) := by
   unfold trinomial
   simp only [derivative_add, derivative_X_pow, derivative_C_mul, derivative_C, add_zero,
     map_natCast, mul_assoc, map_mul]
-  ring
 
 /-- Eisenstein irreducibility over `ℤ` for `trinomial n k a b`. -/
 theorem trinomial_irreducible_eisenstein {n k p : ℕ} (hp : Nat.Prime p)
@@ -103,14 +90,13 @@ theorem trinomial_irreducible_eisenstein {n k p : ℕ} (hp : Nat.Prime p)
   have hdeg_nat : (trinomial n k a b).natDegree = n := trinomial_natDegree hkn a b
   have hn_pos : 0 < n := lt_trans hk hkn
   apply Polynomial.irreducible_of_eisenstein_criterion (P := P) hP_prime
-  · -- Leading coefficient 1 ∉ P
-    rw [hmonic.leadingCoeff]
+  · rw [hmonic.leadingCoeff]
     exact hP_prime.ne_top ∘ (Ideal.eq_top_iff_one P).mpr
-  · -- All coefficients below degree n lie in P
-    intro i hi
-    rw [hdeg_nat] at hi
-    rw [trinomial_coeff hk hkn a b i]
-    have hin : i ≠ n := ne_of_lt hi
+  · intro i hi
+    rw [Polynomial.degree_eq_natDegree hmonic.ne_zero, hdeg_nat] at hi
+    have hi_lt : i < n := by exact_mod_cast hi
+    rw [trinomial_coeff n k a b i]
+    have hin : i ≠ n := ne_of_lt hi_lt
     simp only [hin, ↓reduceIte, zero_add]
     apply P.add_mem
     · split_ifs
@@ -119,15 +105,12 @@ theorem trinomial_irreducible_eisenstein {n k p : ℕ} (hp : Nat.Prime p)
     · split_ifs
       · exact Ideal.mem_span_singleton.mpr hb
       · exact P.zero_mem
-  · -- Degree is positive
-    rw [Polynomial.degree_eq_natDegree hmonic.ne_zero, hdeg_nat]
+  · rw [Polynomial.degree_eq_natDegree hmonic.ne_zero, hdeg_nat]
     exact_mod_cast hn_pos
-  · -- Constant term b ∉ P ^ 2
-    rw [trinomial_coeff_zero hk hkn a b]
+  · rw [trinomial_coeff_zero hk hkn a b]
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
     exact hb2
-  · -- Monic polynomials are primitive
-    exact hmonic.isPrimitive
+  · exact hmonic.isPrimitive
 
 /-!
 ## Kummer–Cyclotomic Family Helpers (`a^2 - 4b = p^* * m^2`)
@@ -162,7 +145,8 @@ lemma not_p_sq_dvd_pStar {p : ℕ} (hp : Nat.Prime p) : ¬ ((p : ℤ) ^ 2 ∣ pS
       · exact absurd h1 hp0
       · linarith
     have hdvd : (p : ℤ) ∣ 1 := ⟨c, hpc.symm⟩
-    have : p ∣ 1 := Int.ofNat_dvd.mp hdvd
+    have h1 : p ∣ 1 := Int.ofNat_dvd.mp hdvd
+    have : p ≤ 1 := Nat.le_of_dvd (by norm_num) h1
     omega
   · rcases h with ⟨c, hc⟩
     have : (p : ℤ) * (p * c + 1) = 0 := by linarith
@@ -172,24 +156,38 @@ lemma not_p_sq_dvd_pStar {p : ℕ} (hp : Nat.Prime p) : ¬ ((p : ℤ) ^ 2 ∣ pS
       · exact absurd h1 hp0
       · linarith
     have hdvd : (p : ℤ) ∣ 1 := ⟨-c, hpc.symm⟩
-    have : p ∣ 1 := Int.ofNat_dvd.mp hdvd
+    have h1 : p ∣ 1 := Int.ofNat_dvd.mp hdvd
+    have : p ≤ 1 := Nat.le_of_dvd (by norm_num) h1
     omega
 
 /-- Parity constraint: `a^2 - 4b = p^* * m^2` forces `a ≡ m (mod 2)`. -/
 lemma kummer_parity {p : ℕ} (hodd : p % 2 = 1) {a b m : ℤ}
     (h : a ^ 2 - 4 * b = pStar p * m ^ 2) : (a - m) % 2 = 0 := by
   have hp4 : pStar p % 4 = 1 := pStar_mod_four hodd
-  have hmod2 : (a ^ 2 - 4 * b) % 2 = (pStar p * m ^ 2) % 2 := congrArg (· % 2) h
   have hps2 : pStar p % 2 = 1 := by omega
-  have ha2 : a ^ 2 % 2 = (a % 2) ^ 2 % 2 := by rw [Int.pow_emod]
-  have hm2 : m ^ 2 % 2 = (m % 2) ^ 2 % 2 := by rw [Int.pow_emod]
+  have ha_def : a = 2 * (a / 2) + a % 2 := by omega
+  have hm_def : m = 2 * (m / 2) + m % 2 := by omega
+  have hp_def : pStar p = 2 * (pStar p / 2) + 1 := by omega
+  have ha_sq : a ^ 2 % 2 = (a % 2) ^ 2 % 2 := by
+    have : a ^ 2 = 2 * (2 * (a / 2) ^ 2 + 2 * (a / 2) * (a % 2)) + (a % 2) ^ 2 := by
+      conv_lhs => rw [ha_def]
+      ring
+    rw [this]; omega
+  have hm_sq : m ^ 2 % 2 = (m % 2) ^ 2 % 2 := by
+    have : m ^ 2 = 2 * (2 * (m / 2) ^ 2 + 2 * (m / 2) * (m % 2)) + (m % 2) ^ 2 := by
+      conv_lhs => rw [hm_def]
+      ring
+    rw [this]; omega
+  have hmod2 : (a ^ 2 - 4 * b) % 2 = (pStar p * m ^ 2) % 2 := congrArg (· % 2) h
   have h1 : (a ^ 2 - 4 * b) % 2 = a ^ 2 % 2 := by omega
   have h2 : (pStar p * m ^ 2) % 2 = m ^ 2 % 2 := by
-    rw [Int.mul_emod, hps2, one_mul, Int.emod_emod]
-  rw [h1, h2, ha2, hm2] at hmod2
-  have ha_cases : a % 2 = 0 ∨ a % 2 = 1 := Int.emod_two_eq_zero_or_one a
-  have hm_cases : m % 2 = 0 ∨ m % 2 = 1 := Int.emod_two_eq_zero_or_one m
-  rcases ha_cases with ha0 | ha1 <;> rcases hm_cases with hm0 | hm1 <;> simp_all <;> omega
+    have : pStar p * m ^ 2 = 2 * ((pStar p / 2) * m ^ 2) + m ^ 2 := by
+      conv_lhs => rw [hp_def]
+      ring
+    rw [this]; omega
+  rw [h1, h2, ha_sq, hm_sq] at hmod2
+  rcases Int.emod_two_eq_zero_or_one a with ha0 | ha1 <;>
+    rcases Int.emod_two_eq_zero_or_one m with hm0 | hm1 <;> simp_all <;> omega
 
 /-- Under `a^2 - 4b = p^* * m^2` (for odd prime `p`), `p ∣ a ↔ p ∣ b`. -/
 lemma kummer_p_dvd_a_iff_p_dvd_b {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 = 1)
@@ -199,9 +197,8 @@ lemma kummer_p_dvd_a_iff_p_dvd_b {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 = 1)
   have hp_pstar : (p : ℤ) ∣ pStar p * m ^ 2 := dvd_mul_of_dvd_left (p_dvd_pStar p) _
   have hp_not_2 : ¬ ((p : ℤ) ∣ 2) := by
     intro h2
-    have : p ∣ 2 := Int.ofNat_dvd.mp h2
-    have hp2 : 2 ≤ p := hp.two_le
-    have : p ≤ 2 := Nat.le_of_dvd (by norm_num) this
+    have h2' : p ∣ 2 := Int.ofNat_dvd.mp h2
+    have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2'
     omega
   constructor
   · intro ha

@@ -1,7 +1,12 @@
 import GaloisGroups.Basic
 import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Data.Rat.Init
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Cast.Defs
 import Mathlib.Algebra.Group.Even
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # GaloisGroups.Discriminant

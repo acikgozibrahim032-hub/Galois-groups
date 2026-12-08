@@ -1,9 +1,10 @@
 import GaloisGroups.Basic
 import GaloisGroups.Discriminant
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Omega
 
 /-!
 # GaloisGroups.Kummer
@@ -175,11 +176,7 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
   have hp_ge3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  have hp_pos : (0 : ℤ) < p := by omega
   have ha0_sq_nonneg : 0 ≤ a₀ ^ 2 := sq_nonneg a₀
-  have hpstar_le : pStar p ≤ (p : ℤ) := by
-    unfold pStar
-    split_ifs <;> omega
   unfold pStar at h
   rcases hb with rfl | rfl
   · -- Case b = +p
@@ -225,11 +222,18 @@ to `(3 + 4) * 6 ≡ 9 (mod 11)`. Every 5th power `x^5` in `ℤ/11ℤ` satisfies 
 so neither `5` nor `9` is a 5th power modulo `11`. -/
 theorem not_fifth_power_p5_exceptional_unit (x : ℤ) :
     x ^ 5 % 11 ≠ 5 ∧ x ^ 5 % 11 ≠ 9 := by
-  have hmod : x ^ 5 % 11 = (x % 11) ^ 5 % 11 := Int.pow_emod x 5 11
+  set q := x / 11
+  set r := x % 11
+  have hx : x = 11 * q + r := by omega
+  have hpow : x ^ 5 =
+      11 * (11 ^ 4 * q ^ 5 + 5 * 11 ^ 3 * q ^ 4 * r + 10 * 11 ^ 2 * q ^ 3 * r ^ 2 +
+        10 * 11 * q ^ 2 * r ^ 3 + 5 * q * r ^ 4) + r ^ 5 := by
+    rw [hx]; ring
+  have hmod : x ^ 5 % 11 = r ^ 5 % 11 := by rw [hpow]; omega
   rw [hmod]
-  have h0 : 0 ≤ x % 11 := Int.emod_nonneg x (by norm_num)
-  have h11 : x % 11 < 11 := Int.emod_lt_of_pos x (by norm_num)
-  interval_cases (x % 11) <;> norm_num
+  have h0 : 0 ≤ r := Int.emod_nonneg x (by norm_num)
+  have h11 : r < 11 := Int.emod_lt_of_pos x (by norm_num)
+  interval_cases r <;> norm_num
 
 /-!
 ## 4. Benchmark Tier-2 Collapse & Control Prime Verifications
