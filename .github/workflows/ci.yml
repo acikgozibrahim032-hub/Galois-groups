@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean-build:
+    name: Lean 4 & Mathlib4 Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean 4 project in formal/
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+
+      - name: Check zero sorry / admit / native_decide / monolith import
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide)\b' formal/GaloisGroups/; then
+            echo "ERROR: Found sorry, admit, or native_decide in formal/GaloisGroups/"
+            exit 1
+          fi
+          if grep -rnE '^import Mathlib$' formal/GaloisGroups/; then
+            echo "ERROR: Found monolith 'import Mathlib' in formal/GaloisGroups/"
+            exit 1
+          fi
+
+      - name: Verify #print axioms on all main theorems
+        working-directory: formal
+        run: |
+          lake env lean --stdin <<'EOF'
+          import GaloisGroups
+          #print axioms GaloisGroups.trinomial_natDegree
+          #print axioms GaloisGroups.trinomial_monic
+          #print axioms GaloisGroups.trinomial_derivative
+          #print axioms GaloisGroups.trinomial_irreducible_eisenstein
+          #print axioms GaloisGroups.pStar_mod_four
+          #print axioms GaloisGroups.kummer_parity
+          #print axioms GaloisGroups.kummer_p_dvd_a_iff_p_dvd_b
+          #print axioms GaloisGroups.kummer_not_p_sq_dvd_b_of_p_dvd_a
+          #print axioms GaloisGroups.kummer_trinomial_irreducible_eisenstein
+          #print axioms GaloisGroups.kummer_tier2_prime_form
+          #print axioms GaloisGroups.swanDiscriminant_quadratic
+          #print axioms GaloisGroups.swanDiscriminant_depressed_cubic
+          #print axioms GaloisGroups.swanDiscriminant_cubic_k2
+          #print axioms GaloisGroups.swanDiscriminant_even_gcd_eq
+          #print axioms GaloisGroups.swanDiscriminant_isSquare_iff_of_even_gcd
+          #print axioms GaloisGroups.swanDiscriminant_kummer_general
+          #print axioms GaloisGroups.swanDiscriminant_kummer_collapse
+          #print axioms GaloisGroups.dedekind_obstruction_const_term
+          #print axioms GaloisGroups.kummer_poly_square_identity
+          #print axioms GaloisGroups.kummer_even_m_poly_identity
+          #print axioms GaloisGroups.kummer_two_exact_dvd_m_obstruction
+          #print axioms GaloisGroups.kummer_p_sq_dvd_b_of_p_dvd_m
+          #print axioms GaloisGroups.kummer_b_eq_pm_p_only_3_or_5
+          #print axioms GaloisGroups.not_cube_p3_exceptional_unit
+          #print axioms GaloisGroups.not_fifth_power_p5_exceptional_unit
+          #print axioms GaloisGroups.kummer_tier2_p3
+          #print axioms GaloisGroups.kummer_tier2_p5
+          #print axioms GaloisGroups.kummer_tier2_p13
+          #print axioms GaloisGroups.kummer_tier2_p29
+          #print axioms GaloisGroups.kummer_p17_no_tier2
+          EOF
+
+  python-selftest:
+    name: Computational Toolkit Self-Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run trinomial explorer self-test
+        run: python3 scripts/explore_trinomials.py --self-test
