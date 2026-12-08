@@ -193,8 +193,8 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       subst hp5
       right
       refine ⟨rfl, ?_, rfl⟩
-      norm_num at h5
-      omega
+      have h5' : (5 : ℤ) * a₀ ^ 2 = (5 : ℤ) * 1 := by simpa using h5
+      exact mul_left_cancel₀ (by norm_num) h5'
     · -- p % 4 = 3: p^2 * a₀^2 - 4p = -p => p * a₀^2 = 3
       have h3 : (p : ℤ) * a₀ ^ 2 = 3 := by nlinarith
       have ha0_ge1 : 1 ≤ a₀ ^ 2 := by
@@ -207,8 +207,8 @@ theorem kummer_b_eq_pm_p_only_3_or_5 {p : ℕ} (hp : Nat.Prime p) (hodd : p % 2 
       subst hp3
       left
       refine ⟨rfl, ?_, rfl⟩
-      norm_num at h3
-      omega
+      have h3' : (3 : ℤ) * a₀ ^ 2 = (3 : ℤ) * 1 := by simpa using h3
+      exact mul_left_cancel₀ (by norm_num) h3'
   · -- Case b = -p
     split_ifs at h with hmod
     · -- p % 4 = 1: p^2 * a₀^2 + 4p = p => p * a₀^2 = -3 (impossible!)
